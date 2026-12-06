@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro Empire Mission Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a live board for a story the audience is building, calm and exact like a launch room
+   IDEA   the colony ship's own boarding console: seat chart, clocks, vote panel, ship's log
+   PICTURE the brand colony ship in cross-section, its 100 Founder seats lit gold as people board
+   COLOUR night navy ground, ice blue support, Founder gold for what is taken, coral for closing clocks
+   TYPE   Chakra Petch (the episodes' lettering) + Inter
+   LAYOUT laptop: title band, ship full width, four clocks under it; phone: title, ship, clocks in 2x2 */
+:root{color-scheme:dark;--bg:#060a22;--panel:#0d1440;--line:#24306e;--ink:#eef1ff;--dim:#a9b2dc;--ice:#8fd3ff;--gold:#f5c84c;--coral:#ff5a68}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,.tag{font-family:"Chakra Petch",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:6px 0 0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+p{margin:0 0 12px}
+a{color:var(--ice)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{position:relative;background:radial-gradient(120% 90% at 55% 40%,#1b2770,var(--bg) 70%);overflow:hidden}
+.hero>svg.sky{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px}
+.brand{color:var(--dim);font-weight:600}
+.lede{color:var(--dim);max-width:46ch;margin:0}
+.ship{display:block;width:100%;height:auto;margin:clamp(16px,3vw,32px) 0 4px}
+.cap{color:var(--dim);font-size:14px;margin:0 0 20px}
+.cap b{color:var(--gold)}
+.clocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.clock{background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.clock .k{color:var(--dim);font-size:14px}
+.num{font-size:clamp(28px,3.6vw,44px);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.clock .s{color:var(--dim);font-size:13px}
+.gold{color:var(--gold)}.coral{color:var(--coral)}.ice{color:var(--ice)}
+.vote{background:var(--panel)}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,48px);align-items:start}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{border:1px solid var(--line);border-radius:12px;padding:12px 14px 16px;background:var(--bg)}
+.opt svg{display:block;width:100%;height:auto}
+.opt .tag{font-size:30px;color:var(--ice)}
+.opt .n{font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;font-size:20px}
+.opt .w{color:var(--dim)}
+.opt.win{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.opt.win .tag{color:var(--gold)}
+.opt.lose{opacity:.55}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:var(--gold);color:#1a1404;font-weight:600;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.1)}.btn:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.pop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,48px)}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--dim)}
+.split{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px}
+.split div{white-space:nowrap}
+.log{background:var(--panel)}
+.eps{list-style:none;margin:16px 0 0;padding:0}
+.eps li{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.eps .d{font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;font-size:22px;color:var(--ice)}
+.eps .t{font-weight:600}.eps .w{color:var(--dim);font-size:14px}
+.eps .soon{color:var(--dim);font-size:14px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.step{border-top:3px solid var(--ice);padding-top:12px}
+.step:nth-child(2){border-color:var(--gold)}.step:nth-child(3){border-color:var(--coral)}
+.step b{display:block;font-family:"Chakra Petch",Inter,sans-serif;font-size:20px;margin-bottom:4px}
+.step p{color:var(--dim)}
+footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+.err{color:var(--coral)}
+@media(max-width:900px){.clocks{grid-template-columns:repeat(2,minmax(0,1fr))}.vgrid,.pop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.eps li{grid-template-columns:4.5em minmax(0,1fr)}.eps li>:last-child{grid-column:2}.opt .tag{font-size:24px}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <svg class="sky" id="sky" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="brand">Astro Empire · Season 0 · Mission Control</div>
+        <h1 id="headline">The colony ship is boarding</h1>
+      </div>
+      <p class="lede">Every follower is a colonist. The first 100 who comment BOARD become Founders, and every vote changes what we build.</p>
+    </div>
+    <svg class="ship" id="ship" viewBox="0 0 620 230" role="img" aria-label="Colony ship with 100 Founder seats"></svg>
+    <p class="cap" id="cap"><b>Gold</b> seats are taken by Founders.</p>
+    <div class="clocks">
+      <div class="clock"><div class="k">Colonists</div><div class="num ice" id="popNow">–</div><div class="s" id="popDelta">&nbsp;</div></div>
+      <div class="clock"><div class="k">Founder seats</div><div class="num gold" id="seatNow">–</div><div class="s" id="seatLeft">&nbsp;</div></div>
+      <div class="clock"><div class="k">Vote closes in</div><div class="num coral" id="voteIn">–</div><div class="s" id="voteAt">&nbsp;</div></div>
+      <div class="clock"><div class="k">Launch in</div><div class="num" id="launchIn">–</div><div class="s" id="launchAt">&nbsp;</div></div>
+    </div>
+  </div>
+</header>
+
+<section class="band vote">
+  <div class="wrap vgrid">
+    <div>
+      <h2 id="vq">First vote</h2>
+      <p id="vhow">Post A or B as a new comment on the Day 1 or Day 2 video. Your latest vote on each platform counts.</p>
+      <p class="cap" id="vclose"></p>
+      <div class="btns" id="vbtns"></div>
+    </div>
+    <div class="opts">
+      <div class="opt" id="optA"><svg viewBox="0 0 300 120" aria-hidden="true"></svg><div class="tag">A</div><div class="n"></div><div class="w"></div></div>
+      <div class="opt" id="optB"><svg viewBox="0 0 300 120" aria-hidden="true"></svg><div class="tag">B</div><div class="n"></div><div class="w"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap pop">
+    <div>
+      <h2 id="popTitle">Population</h2>
+      <p class="lede">Instagram followers plus YouTube subscribers, counted every day at 12:00 UTC when the vote closes.</p>
+      <div class="split"><div>Instagram <b id="ig">–</b></div><div>YouTube <b id="yt">–</b></div></div>
+    </div>
+    <div class="fig"><svg id="chart" role="img" aria-label="Population over time"></svg></div>
+  </div>
+</section>
+
+<section class="band log">
+  <div class="wrap">
+    <h2>Ship's log</h2>
+    <p class="lede">One episode a day at 14:00 UTC. Catch up from Day 1.</p>
+    <ul class="eps" id="eps"></ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>How to come aboard</h2>
+    <div class="steps">
+      <div class="step"><b>Become a colonist</b><p>Follow <a href="https://www.instagram.com/astro.empire.hq/">@astro.empire.hq</a> on Instagram or subscribe to <a href="https://www.youtube.com/@astroempireHQ">@astroempireHQ</a> on YouTube. One follow, one colonist.</p></div>
+      <div class="step"><b>Take a Founder seat</b><p>Comment BOARD on any episode. The first 100 accounts become Founders, in comment order.</p></div>
+      <div class="step"><b>Steer the empire</b><p>Vote A or B in the comments, in any language, and reply to the pinned comment to name our ship.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap" id="foot">Numbers update once a day.</div></footer>
+
+<script src="brand-ship.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when = d => new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'}).format(d);
+const utc = d => `${d.toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'})}, ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')} UTC`;
+const nf = n => n.toLocaleString('en-US');
+const left = ms => {
+  if (ms <= 0) return null;
+  const s = Math.floor(ms/1000), d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+  return d ? `${d}d ${h}h` : `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+};
+const SHIP = {x0: 130, y0: 115, D: 100};
+
+$('sky').innerHTML = stars(1600, 700, 260, 11);
+
+function drawShip(taken) {
+  const {x0, y0, D} = SHIP, cell = D*.7/5, sz = cell*.72;
+  let o = brandDefs() + ship(x0, y0, D);
+  for (let i = 0; i < 100; i++) {
+    const x = x0 + D*.6 + (i%20 + .5)*cell - sz/2, y = y0 - D*.35 + (Math.floor(i/20) + .5)*cell - sz/2;
+    if (i < taken) o += `<rect x="${x}" y="${y}" width="${sz}" height="${sz}" rx="${sz*.2}" fill="#f5c84c"><title>Seat #${i+1}: Founder</title></rect>`;
+    else if (i === 0) o += `<rect class="pulse" x="${x}" y="${y}" width="${sz}" height="${sz}" rx="${sz*.2}" fill="#0a1236" stroke="#f5c84c" stroke-width="1.4"><title>Seat #1 is still empty</title></rect>`;
+  }
+  $('ship').innerHTML = o;
+}
+
+function smallShip(svg, D) {
+  const x0 = (300 - shipLength(D) - D*1.09)/2 + D*1.09;  // the plume reaches 1.09 D behind the tail
+  svg.innerHTML = brandDefs().replace(/id="/g, `id="${svg.parentNode.id}`).replace(/url\(#/g, `url(#${svg.parentNode.id}`)
+    + ship(x0, 60, D).replace(/url\(#/g, `url(#${svg.parentNode.id}`);
+}
+
+function chart(rows) {
+  const s = $('chart');
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight, ml = 44, mr = 16, mt = 16, mb = 30;
+    if (!W || !H) return;
+    const pts = rows.map(r => ({t: new Date(r.utc).getTime(), v: r.ig + r.yt}));
+    const t0 = pts[0].t, t1 = Math.max(Date.now(), pts[pts.length-1].t + 864e5);
+    const top = Math.max(10, ...pts.map(p => p.v)), step = 10**Math.floor(Math.log10(top)), ymax = Math.ceil(top/step)*step;
+    const X = t => ml + (t - t0)/(t1 - t0)*(W - ml - mr), Y = v => H - mb - v/ymax*(H - mt - mb);
+    let path = `M${X(pts[0].t)},${Y(pts[0].v)}`;
+    pts.slice(1).forEach(p => path += `H${X(p.t)}V${Y(p.v)}`);
+    path += `H${X(t1)}`;
+    let o = '';
+    for (let k = 0; k <= 5; k++) {
+      const v = ymax*k/5, y = Y(v);
+      o += `<line x1="${ml}" x2="${W - mr}" y1="${y}" y2="${y}" stroke="#24306e"/><text x="${ml - 8}" y="${y + 4}" text-anchor="end">${nf(Math.round(v))}</text>`;
+    }
+    const days = [], dd = new Date(t0); dd.setUTCHours(12, 0, 0, 0);
+    for (let t = dd.getTime(); t <= t1; t += 864e5) if (t >= t0) days.push(t);
+    const every = Math.ceil(days.length / Math.max(1, Math.floor((W - ml - mr)/70)));
+    days.forEach((t, i) => { if (i % every === 0) o += `<text x="${X(t)}" y="${H - 8}" text-anchor="middle">${new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'})}</text>`; });
+    o += `<path d="${path}V${Y(0)}H${X(t0)}Z" fill="#8fd3ff" fill-opacity=".18"/><path d="${path}" fill="none" stroke="#8fd3ff" stroke-width="2.5"/>`;
+    const last = pts[pts.length-1];
+    o += `<circle cx="${X(last.t)}" cy="${Y(last.v)}" r="5" fill="#8fd3ff"/>`;
+    s.innerHTML = o;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(s);
+}
+
+function render(d) {
+  const seats = d.seats, taken = Math.min(d.founders, seats);
+  const pop = d.population, last = pop[pop.length-1], prev = pop[pop.length-2];
+  const total = r => r.ig + r.yt;
+  drawShip(taken);
+  $('headline').textContent = taken ? `${taken} of ${seats} Founder seats taken` : 'Seat #1 is still empty';
+  $('cap').innerHTML = taken
+    ? `<b>Gold</b> seats are taken by Founders. ${seats - taken} seats left.`
+    : `Seat #1 glows until the first Founder comments <b>BOARD</b>.`;
+  $('seatNow').textContent = `${taken}/${seats}`;
+  $('seatLeft').textContent = `${seats - taken} seats open`;
+  if (last) {
+    $('popNow').textContent = nf(total(last));
+    $('popDelta').textContent = prev ? `${total(last) - total(prev) >= 0 ? '+' : ''}${nf(total(last) - total(prev))} since last count` : 'first count';
+    $('ig').textContent = nf(last.ig);
+    $('yt').textContent = nf(last.yt);
+    $('popTitle').textContent = `${nf(total(last))} colonists so far`;
+    chart(pop);
+  }
+
+  const v = d.vote, close = new Date(v.closes_utc), launch = new Date(d.boarding_closes_utc);
+  $('vq').textContent = v.question;
+  ['A', 'B'].forEach((k, i) => {
+    const el = $('opt' + k);
+    el.querySelector('.n').textContent = v[k];
+    el.querySelector('.w').textContent = v[k + '_why'];
+    smallShip(el.querySelector('svg'), i ? 26 : 40);
+    if (v.result) el.classList.add(v.result === k ? 'win' : 'lose');
+  });
+  $('vclose').textContent = v.result ? `Closed ${utc(close)}. The colony chose ${v.result}: ${v[v.result]}.` : `Closes ${utc(close)} · your time ${when(close)}`;
+  $('voteAt').textContent = utc(close);
+  $('launchAt').textContent = taken >= seats ? 'all seats full' : `${utc(launch)} or when full`;
+
+  const live = d.episodes.filter(e => e.youtube && new Date(e.publish_utc) <= Date.now());
+  const latest = live[live.length-1];
+  if (v.result) { $('vhow').textContent = 'Voting is closed. The next vote opens in the next episode.'; $('vbtns').innerHTML = ''; }
+  else $('vbtns').innerHTML = (latest ? `<a class="btn" href="${esc(latest.youtube)}">Vote on YouTube</a>` : '')
+    + `<a class="btn alt" href="https://www.instagram.com/astro.empire.hq/">Vote on Instagram</a>`;
+
+  $('eps').innerHTML = d.episodes.map(e => {
+    const t = new Date(e.publish_utc), out = t <= Date.now();
+    const act = out && e.youtube ? `<a class="btn alt" href="${esc(e.youtube)}">Watch</a>`
+      : out ? `<a class="btn alt" href="https://www.instagram.com/astro.empire.hq/">Watch on Instagram</a>`
+      : `<span class="soon">Premieres ${esc(when(t))}</span>`;
+    return `<li><span class="d">Day ${esc(e.day)}</span><div><div class="t">${esc(e.title)}</div><div class="w">${esc(utc(t))}</div></div>${act}</li>`;
+  }).join('');
+  $('foot').textContent = `Numbers update once a day at 12:00 UTC. Last update ${when(new Date(d.updated_utc))}.`;
+
+  const tick = () => {
+    const now = Date.now();
+    $('voteIn').textContent = v.result ? 'Closed' : left(close - now) || 'Counting';
+    $('launchIn').textContent = taken >= seats ? 'Ready' : left(launch - now) || 'Launch';
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+fetch('data.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(render)
+  .catch(e => { drawShip(0); $('foot').innerHTML = `<span class="err">Could not load the latest numbers (${esc(e.message)}).</span>`; });
+}
+</script>
+</body>
+</html>
